@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Windul Arcade Hub</title>
+  <style>
+    :root {
+      --bg0: #060713;
+      --bg1: #0c1024;
+      --card: rgba(255,255,255,.095);
+      --card2: rgba(255,255,255,.14);
+      --line: rgba(255,255,255,.18);
+      --text: #f6f7ff;
+      --muted: rgba(246,247,255,.68);
+      --hot: #ff4fd8;
+      --cyan: #55e7ff;
+      --yellow: #ffe76a;
+      --green: #84ffb5;
+      --shadow: 0 18px 55px rgba(0,0,0,.45);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,79,216,.22), transparent 28%),
+        radial-gradient(circle at 80% 0%, rgba(85,231,255,.22), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(132,255,181,.11), transparent 32%),
+        linear-gradient(160deg, var(--bg0), var(--bg1) 55%, #11091c);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, transparent, black 15%, black 80%, transparent);
+      opacity: .55;
+      animation: gridMove 12s linear infinite;
+    }
+
+    @keyframes gridMove {
+      from { background-position: 0 0; }
+      to { background-position: 0 68px; }
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: grid;
+      gap: 14px;
+      padding: 18px 4px 20px;
+    }
+
+    .badge {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      color: var(--muted);
+      font-size: 13px;
+      backdrop-filter: blur(12px);
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 16px var(--green);
+      animation: pulse 1.35s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: .72; }
+      50% { transform: scale(1.55); opacity: 1; }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 9vw, 76px);
+      line-height: .92;
+      letter-spacing: -0.07em;
+      text-shadow: 0 0 24px rgba(85,231,255,.18);
+    }
+
+    h1 span {
+      display: block;
+      background: linear-gradient(90deg, #fff, var(--cyan), var(--hot), var(--yellow));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: clamp(14px, 3.5vw, 17px);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 8px 0 18px;
+    }
+
+    @media (min-width: 700px) {
+      .toolbar { grid-template-columns: 1fr auto auto; align-items: center; }
+    }
+
+    .search {
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 15px 46px 15px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      outline: none;
+      color: var(--text);
+      background: rgba(255,255,255,.09);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      font-size: 15px;
+    }
+
+    .search input::placeholder { color: rgba(255,255,255,.45); }
+
+    .search .icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    .select, .shuffle {
+      min-height: 50px;
+      padding: 0 15px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: rgba(255,255,255,.09);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .select option { color: #111; }
+
+    .shuffle {
+      background: linear-gradient(135deg, rgba(255,79,216,.32), rgba(85,231,255,.23));
+    }
+
+    .hero-panel {
+      display: grid;
+      gap: 14px;
+      margin: 14px 0 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    @media (min-width: 800px) {
+      .hero-panel {
+        grid-template-columns: 1.15fr .85fr;
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .featured {
+      position: relative;
+      min-height: 220px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.2);
+      background:
+        linear-gradient(135deg, rgba(255,79,216,.22), rgba(85,231,255,.16)),
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 22%),
+        #12162c;
+    }
+
+    .featured canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+
+    .featured .overlay {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 22px;
+      background: linear-gradient(to top, rgba(0,0,0,.72), transparent);
+    }
+
+    .featured-title {
+      margin: 0;
+      font-size: clamp(24px, 6vw, 44px);
+      letter-spacing: -0.05em;
+    }
+
+    .featured-meta {
+      margin-top: 7px;
+      color: rgba(255,255,255,.73);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 15px;
+      color: #080913;
+      background: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.24);
+    }
+
+    .btn.primary {
+      color: #061015;
+      background: linear-gradient(135deg, var(--cyan), var(--yellow));
+    }
+
+    .btn.ghost {
+      color: var(--text);
+      background: rgba(255,255,255,.12);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 15px 12px;
+      border-radius: 18px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.12);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 214px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transform: translateY(0) scale(1);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(255,255,255,.36);
+      background: var(--card2);
+      outline: none;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 20% 10%, var(--accentA), transparent 35%),
+        radial-gradient(circle at 88% 20%, var(--accentB), transparent 34%),
+        linear-gradient(140deg, rgba(255,255,255,.12), transparent);
+      opacity: .82;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      right: -48px;
+      bottom: -48px;
+      border-radius: 40px;
+      background: linear-gradient(135deg, rgba(255,255,255,.18), transparent);
+      transform: rotate(20deg);
+      z-index: -1;
+    }
+
+    .card-inner {
+      height: 100%;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .genre {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.78);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .emoji {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.18);
+      font-size: 27px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .desc {
+      color: var(--muted);
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .play-mini {
+      padding: 9px 12px;
+      border-radius: 13px;
+      color: #071018;
+      background: rgba(255,255,255,.94);
+    }
+
+    .empty {
+      display: none;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      margin-top: 16px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      background: rgba(0,0,0,.76);
+      backdrop-filter: blur(12px);
+    }
+
+    .modal.show { display: grid; grid-template-rows: auto 1fr; height: 100dvh; }
+
+    .player-bar {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 10px 10px;
+      background: rgba(6,7,19,.94);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+
+    .player-title {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .player-title strong {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 15px;
+    }
+
+    .player-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .player-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .small-btn {
+      min-width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: rgba(255,255,255,.1);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .small-btn.open {
+      padding: 0 12px;
+      width: auto;
+      text-decoration: none;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .frame-wrap {
+      position: relative;
+      min-height: 0;
+      background: #000;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+
+    .load-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(85,231,255,.16), transparent 28%), rgba(0,0,0,.68);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .load-panel.show { display: grid; }
+
+    .load-box {
+      max-width: 420px;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(10,12,26,.82);
+      box-shadow: var(--shadow);
+    }
+
+    .load-box strong { display:block; font-size: 18px; margin-bottom: 8px; }
+    .load-box span { color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    .diagnostic {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.13);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.68);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 28px 4px 4px;
+      text-align: center;
+      color: rgba(255,255,255,.46);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(0,0,0,.72);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 13px;
+      transition: opacity .2s ease, transform .2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .player-title span { display: none; }
+      .small-btn.open { padding: 0 9px; }
+      .grid { grid-template-columns: 1fr; }
+      .featured { min-height: 260px; }
+      .actions .btn { flex: 1 1 140px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="badge"><i class="pulse"></i> 11 Games · One HTML Launcher</div>
+      <h1>Windul<br><span>Arcade Hub</span></h1>
+      <p class="subtitle">
+        만든 HTML 게임들을 한 화면에서 고르고 바로 실행하는 통합 진입점입니다.
+        카드를 누르면 앱 안에서 플레이되고, 새 창 열기도 지원합니다.
+      </p>
+    </header>
+
+    <section class="toolbar" aria-label="게임 검색 및 필터">
+      <label class="search">
+        <input id="searchInput" type="search" placeholder="게임 이름, 장르, 분위기로 검색" autocomplete="off" />
+        <span class="icon">⌕</span>
+      </label>
+      <select id="genreSelect" class="select" aria-label="장르 필터">
+        <option value="all">전체 장르</option>
+      </select>
+      <button id="randomBtn" class="shuffle" type="button">랜덤 실행</button>
+    </section>
+
+    <section class="hero-panel">
+      <div class="featured" id="featured">
+        <canvas id="heroCanvas" width="900" height="460"></canvas>
+        <div class="overlay">
+          <h2 class="featured-title" id="featuredTitle">Retro 2D FPS</h2>
+          <div class="featured-meta" id="featuredMeta">네온 사이버 슈팅 · 대표 추천 게임</div>
+          <div class="actions">
+            <button class="btn primary" id="featuredPlay" type="button">▶ 바로 실행</button>
+            <a class="btn ghost" id="featuredOpen" href="#" target="_blank" rel="noopener">↗ 새 창</a>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat"><strong id="gameCount">11</strong><span>등록 게임</span></div>
+          <div class="stat"><strong>1</strong><span>HTML 파일</span></div>
+          <div class="stat"><strong>∞</strong><span>업데이트 가능</span></div>
+        </div>
+        <p class="subtitle" style="margin-top:14px">
+          GitHub Pages에 이 파일 하나만 올리면 통합 게임 포털처럼 사용할 수 있습니다.
+          게임 URL만 유지하면 새 버전으로 교체해도 런처에서 바로 연결됩니다.
+        </p>
+      </div>
+    </section>
+
+    <section id="gameGrid" class="grid" aria-label="게임 목록"></section>
+    <div id="emptyState" class="empty">검색 결과가 없습니다. 다른 키워드나 전체 장르를 선택해 보세요.</div>
+
+    <div class="diagnostic" id="diagnosticBox" aria-live="polite">자동 점검 준비 완료</div>
+
+    <footer>
+      Windul Arcade Hub · HTML/CSS/JS single file · 모바일/PC 반응형 런처
+    </footer>
+  </main>
+
+  <section id="modal" class="modal" aria-label="게임 플레이어">
+    <div class="player-bar">
+      <div class="player-title">
+        <strong id="playerName">Game</strong>
+        <span>게임이 작게 보이면 새 창으로 열어 가로모드에서 플레이하세요.</span>
+      </div>
+      <div class="player-actions">
+        <a id="playerOpen" class="small-btn open" href="#" target="_blank" rel="noopener">새 창</a>
+        <button id="reloadBtn" class="small-btn" type="button" title="새로고침">↻</button>
+        <button id="closeBtn" class="small-btn" type="button" title="닫기">×</button>
+      </div>
+    </div>
+    <div class="frame-wrap">
+      <iframe id="gameFrame" title="Game Player" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div id="loadPanel" class="load-panel">
+        <div class="load-box">
+          <strong id="loadTitle">게임을 불러오는 중입니다</strong>
+          <span id="loadText">일부 모바일 브라우저에서는 외부 게임이 iframe 안에서 늦게 보일 수 있습니다. 보이지 않으면 상단의 ‘새 창’을 누르세요.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast">게임을 불러오는 중입니다</div>
+
+  <script>
+    const games = [
+      {
+        title: "Retro 2D FPS",
+        url: "https://windul2.github.io/Retro_2D_FPS/",
+        genre: "FPS",
+        emoji: "🎯",
+        mood: "레트로 네온",
+        desc: "레트로 감성의 2D FPS. 빠른 조준과 네온 전투감을 즐기는 대표 슈팅."
+      },
+      {
+        title: "Cy FPS 2D",
+        url: "https://windul2.github.io/Cy_FPS_2D/",
+        genre: "FPS",
+        emoji: "🌐",
+        mood: "사이버",
+        desc: "사이버 공간의 목표물을 격파하는 디지털 FPS 챌린지."
+      },
+      {
+        title: "Retro Helli Shooting",
+        url: "https://windul2.github.io/Retro_helli_shooting/",
+        genre: "Heli",
+        emoji: "🚁",
+        mood: "레트로",
+        desc: "헬기를 조종하며 몰려오는 위협을 처리하는 클래식 슈팅."
+      },
+      {
+        title: "Goal Survivor",
+        url: "https://windul2.github.io/Goal_Survivor/",
+        genre: "Survival",
+        emoji: "⚽",
+        mood: "서바이벌",
+        desc: "목표를 지키며 끝까지 살아남는 캐주얼 액션 서바이벌."
+      },
+      {
+        title: "Neon Helli Shooting",
+        url: "https://windul2.github.io/Neon_Helli_Shooting/",
+        genre: "Heli",
+        emoji: "💥",
+        mood: "네온",
+        desc: "네온 이펙트와 빠른 템포가 살아있는 헬리 슈팅."
+      },
+      {
+        title: "Retro Canyon Racing",
+        url: "https://windul2.github.io/Retro_Canyon_Racing/",
+        genre: "Racing",
+        emoji: "🏜️",
+        mood: "아웃런",
+        desc: "협곡 도로를 질주하는 레트로 레이싱 게임."
+      },
+      {
+        title: "Neon Outrun Gunner",
+        url: "https://windul2.github.io/Neon_Outrun_Gunner/",
+        genre: "Racing",
+        emoji: "🏎️",
+        mood: "네온 아웃런",
+        desc: "질주와 슈팅이 결합된 네온 아웃런 스타일 거너."
+      },
+      {
+        title: "Empathy Heart Racer",
+        url: "https://windul2.github.io/Empathy_Heart_Racer/",
+        genre: "Casual",
+        emoji: "💖",
+        mood: "감성",
+        desc: "하트를 따라 달리는 공감형 감성 레이싱."
+      },
+      {
+        title: "Robot Shooting",
+        url: "https://windul2.github.io/Robot_Shooting/",
+        genre: "Robot",
+        emoji: "🤖",
+        mood: "메카닉",
+        desc: "로봇과 드론이 등장하는 미래형 진행 슈팅."
+      },
+      {
+        title: "Robot Fighter",
+        url: "https://windul2.github.io/Robot_Fighter/",
+        genre: "Fighting",
+        emoji: "🥊",
+        mood: "격투",
+        desc: "로봇의 펀치와 킥으로 맞붙는 액션 격투 게임."
+      },
+      {
+        title: "Emotion Express",
+        url: "https://windul2.github.io/Emotion_Express/",
+        genre: "Casual",
+        emoji: "📦",
+        mood: "감정 배송",
+        desc: "감정을 배달하는 귀여운 택배기사 콘셉트의 캐주얼 게임."
+      }
+    ];
+
+    const accents = [
+      ["rgba(255,79,216,.38)", "rgba(85,231,255,.32)"],
+      ["rgba(255,231,106,.36)", "rgba(255,79,216,.28)"],
+      ["rgba(132,255,181,.31)", "rgba(85,231,255,.32)"],
+      ["rgba(255,126,79,.34)", "rgba(255,231,106,.26)"],
+      ["rgba(142,119,255,.35)", "rgba(85,231,255,.28)"],
+      ["rgba(255,79,120,.33)", "rgba(132,255,181,.24)"]
+    ];
+
+    const grid = document.getElementById("gameGrid");
+    const searchInput = document.getElementById("searchInput");
+    const genreSelect = document.getElementById("genreSelect");
+    const randomBtn = document.getElementById("randomBtn");
+    const emptyState = document.getElementById("emptyState");
+    const modal = document.getElementById("modal");
+    const gameFrame = document.getElementById("gameFrame");
+    const playerName = document.getElementById("playerName");
+    const playerOpen = document.getElementById("playerOpen");
+    const closeBtn = document.getElementById("closeBtn");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const toast = document.getElementById("toast");
+    const featuredTitle = document.getElementById("featuredTitle");
+    const featuredMeta = document.getElementById("featuredMeta");
+    const featuredPlay = document.getElementById("featuredPlay");
+    const featuredOpen = document.getElementById("featuredOpen");
+    const gameCount = document.getElementById("gameCount");
+    const loadPanel = document.getElementById("loadPanel");
+    const loadTitle = document.getElementById("loadTitle");
+    const loadText = document.getElementById("loadText");
+    const diagnosticBox = document.getElementById("diagnosticBox");
+
+    let featuredGame = games[0];
+    let lastOpenUrl = "";
+    let loadTimer = null;
+    const testLog = [];
+
+    function initGenres() {
+      const genres = [...new Set(games.map(g => g.genre))].sort();
+      genres.forEach(genre => {
+        const opt = document.createElement("option");
+        opt.value = genre;
+        opt.textContent = genre;
+        genreSelect.appendChild(opt);
+      });
+      gameCount.textContent = games.length;
+    }
+
+    function cardTemplate(game, index) {
+      const card = document.createElement("article");
+      const pair = accents[index % accents.length];
+      card.className = "card";
+      card.tabIndex = 0;
+      card.style.setProperty("--accentA", pair[0]);
+      card.style.setProperty("--accentB", pair[1]);
+      card.dataset.title = game.title;
+      card.dataset.genre = game.genre;
+      card.dataset.mood = game.mood;
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="topline">
+            <span class="genre">${game.genre} · ${game.mood}</span>
+            <span class="emoji" aria-hidden="true">${game.emoji}</span>
+          </div>
+          <div>
+            <h2>${game.title}</h2>
+            <p class="desc">${game.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>GitHub Pages</span>
+            <span class="play-mini">PLAY</span>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", () => openGame(game));
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openGame(game);
+        }
+      });
+      card.addEventListener("mouseenter", () => setFeatured(game));
+      card.addEventListener("focus", () => setFeatured(game));
+      return card;
+    }
+
+    function renderGames() {
+      const q = searchInput.value.trim().toLowerCase();
+      const selected = genreSelect.value;
+      const filtered = games.filter(game => {
+        const text = `${game.title} ${game.genre} ${game.mood} ${game.desc}`.toLowerCase();
+        const matchQuery = !q || text.includes(q);
+        const matchGenre = selected === "all" || game.genre === selected;
+        return matchQuery && matchGenre;
+      });
+
+      grid.innerHTML = "";
+      filtered.forEach((game, index) => grid.appendChild(cardTemplate(game, index)));
+      emptyState.style.display = filtered.length ? "none" : "block";
+
+      if (filtered.length && (!filtered.includes(featuredGame))) setFeatured(filtered[0]);
+    }
+
+    function setFeatured(game) {
+      featuredGame = game;
+      featuredTitle.textContent = game.title;
+      featuredMeta.textContent = `${game.mood} · ${game.genre} · 대표 추천 게임`;
+      featuredOpen.href = game.url;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function showLoading(game) {
+      clearTimeout(loadTimer);
+      loadTitle.textContent = `${game.title} 불러오는 중`;
+      loadText.textContent = "외부 GitHub Pages 게임을 연결하고 있습니다. 화면이 계속 비어 있으면 상단의 ‘새 창’을 누르면 됩니다.";
+      loadPanel.classList.add("show");
+      loadTimer = setTimeout(() => {
+        if (modal.classList.contains("show")) {
+          loadTitle.textContent = "앱 안 실행이 늦어지고 있습니다";
+          loadText.textContent = "게임 서버가 느리거나 모바일 브라우저가 iframe 표시를 제한할 수 있습니다. 상단의 ‘새 창’을 누르면 같은 게임을 직접 실행합니다.";
+        }
+      }, 5000);
+    }
+
+    function openGame(game) {
+      playerName.textContent = game.title;
+      playerOpen.href = game.url;
+      lastOpenUrl = game.url;
+      modal.classList.add("show");
+      document.body.style.overflow = "hidden";
+      showLoading(game);
+      gameFrame.src = game.url;
+      showToast(`${game.title} 실행 중`);
+    }
+
+    function closePlayer() {
+      clearTimeout(loadTimer);
+      modal.classList.remove("show");
+      gameFrame.src = "about:blank";
+      loadPanel.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    function reloadPlayer() {
+      if (lastOpenUrl) {
+        const game = games.find(g => g.url === lastOpenUrl) || featuredGame;
+        gameFrame.src = "about:blank";
+        showLoading(game);
+        setTimeout(() => gameFrame.src = lastOpenUrl, 120);
+        showToast("게임을 새로고침했습니다");
+      }
+    }
+
+    function randomOpen() {
+      const q = searchInput.value.trim().toLowerCase();
+      const selected = genreSelect.value;
+      const pool = games.filter(game => {
+        const text = `${game.title} ${game.genre} ${game.mood} ${game.desc}`.toLowerCase();
+        return (!q || text.includes(q)) && (selected === "all" || game.genre === selected);
+      });
+      const target = pool.length ? pool[Math.floor(Math.random() * pool.length)] : games[Math.floor(Math.random() * games.length)];
+      setFeatured(target);
+      openGame(target);
+    }
+
+    featuredPlay.addEventListener("click", () => openGame(featuredGame));
+    randomBtn.addEventListener("click", randomOpen);
+    searchInput.addEventListener("input", renderGames);
+    genreSelect.addEventListener("change", renderGames);
+    closeBtn.addEventListener("click", closePlayer);
+    reloadBtn.addEventListener("click", reloadPlayer);
+    gameFrame.addEventListener("load", () => {
+      if (gameFrame.getAttribute("src") && gameFrame.getAttribute("src") !== "about:blank") {
+        clearTimeout(loadTimer);
+        setTimeout(() => loadPanel.classList.remove("show"), 650);
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && modal.classList.contains("show")) closePlayer();
+    });
+
+    // Animated hero canvas
+    const canvas = document.getElementById("heroCanvas");
+    const ctx = canvas.getContext("2d");
+    let t = 0;
+
+    function drawHero() {
+      const w = canvas.width;
+      const h = canvas.height;
+      t += 0.012;
+
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "rgba(255,79,216,.18)");
+      grad.addColorStop(.55, "rgba(85,231,255,.16)");
+      grad.addColorStop(1, "rgba(255,231,106,.12)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w/2, h*.62);
+      ctx.strokeStyle = "rgba(255,255,255,.16)";
+      ctx.lineWidth = 2;
+      for (let i = -18; i <= 18; i++) {
+        const x = i * 42;
+        ctx.beginPath();
+        ctx.moveTo(x * .25, -40);
+        ctx.lineTo(x * 2.2, h);
+        ctx.stroke();
+      }
+      for (let j = 0; j < 18; j++) {
+        const y = Math.pow(j, 1.45) * 10 + ((t * 80) % 22);
+        ctx.beginPath();
+        ctx.moveTo(-w, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      for (let i = 0; i < 26; i++) {
+        const x = (Math.sin(t * (1.2 + i*.04) + i) * .5 + .5) * w;
+        const y = (Math.cos(t * (1.4 + i*.03) + i*2.1) * .5 + .5) * h*.72;
+        const r = 1.8 + (i % 4);
+        ctx.beginPath();
+        ctx.fillStyle = i % 2 ? "rgba(85,231,255,.75)" : "rgba(255,79,216,.75)";
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = "900 76px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,.08)";
+      ctx.fillText("PLAY", w/2, h*.42);
+      requestAnimationFrame(drawHero);
+    }
+
+    initGenres();
+    setFeatured(games[0]);
+    renderGames();
+    drawHero();
+
+    // Built-in diagnostics for deployment
+    function check(condition, label) {
+      testLog.push({ label, pass: Boolean(condition) });
+      console.assert(condition, label);
+    }
+
+    function runSelfDiagnostics() {
+      const uniqueUrls = new Set(games.map(g => g.url));
+      check(games.length === 11, "게임 수 11개 확인");
+      check(uniqueUrls.size === games.length, "중복 URL 없음");
+      check(games.every(g => g.title && g.url && g.genre && g.desc), "게임 필수 정보 확인");
+      check([...uniqueUrls].every(url => /^https:\/\/windul2\.github\.io\//.test(url)), "GitHub Pages URL 형식 확인");
+      check(document.querySelectorAll(".card").length === games.length, "카드 11개 렌더링 확인");
+      check(genreSelect.options.length === new Set(games.map(g => g.genre)).size + 1, "장르 필터 옵션 확인");
+      check(featuredOpen.href === games[0].url, "대표 게임 새 창 링크 확인");
+      const failed = testLog.filter(t => !t.pass).length;
+      diagnosticBox.textContent = failed ? `자동 점검: ${failed}개 항목 확인 필요` : `자동 점검 통과: ${testLog.length}개 항목 정상 · 메뉴 실행 테스트 가능`;
+      return { total: testLog.length, failed, testLog };
+    }
+
+    window.__WINDUL_HUB_TEST__ = { games, runSelfDiagnostics, openGame, closePlayer, reloadPlayer, setFeatured, renderGames };
+    runSelfDiagnostics();
+  </script>
+</body>
+</html>
